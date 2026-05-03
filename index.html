@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Formatter Tool</title>
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,500&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/js-beautify@1.15.0/js/lib/beautify.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/js-beautify@1.15.0/js/lib/beautify-html.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/js-beautify@1.15.0/js/lib/beautify-css.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/js-beautify@1.15.0/js/lib/beautify-sql.js"></script>
+    <style>
+      body {
+        font-family: 'Roboto', sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+      }
+      .container {
+        background: #f9fafe;
+        max-width: 700px;
+        margin: 48px auto 24px auto;
+        border-radius: 28px;
+        box-shadow: 0 8px 32px rgba(60,60,120,0.10);
+        padding: 32px 18px 24px 18px;
+        box-sizing: border-box;
+        overflow: hidden;
+        border: 1.5px solid #e5e8ef;
+      }
+      h1 {
+        text-align: center;
+        font-weight: 600;
+        color: #222;
+        margin-bottom: 24px;
+        letter-spacing: -1px;
+      }
+      .form-group {
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .form-group label {
+        color: #007aff;
+        font-weight: 600;
+      }
+      select {
+        padding: 7px 16px;
+        border-radius: 12px;
+        border: 1.5px solid #e5e8ef;
+        font-size: 1rem;
+        background: #f1f3f6;
+        transition: border 0.2s;
+        outline: none;
+      }
+      select:focus {
+        border: 1.5px solid #007aff;
+      }
+      .field-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 0;
+      }
+      .field-row .field-btn {
+        padding: 0 10px;
+        height: 32px;
+        min-width: 32px;
+        font-size: 0.92rem;
+        border-radius: 50%;
+        border: none;
+        background: #f1f3f6;
+        color: #357ae8;
+        cursor: pointer;
+        box-shadow: 0 1px 4px rgba(60,60,120,0.07);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s, color 0.2s;
+      }
+      .field-row .field-btn:hover {
+        background: #e0e6ed;
+        color: #357ae8;
+      }
+      .field-row .copy-btn {
+        background: #eaf6ff;
+        color: #007aff;
+        font-weight: 600;
+        border-radius: 50%;
+        margin-left: 2px;
+      }
+      .field-row .copy-btn:hover {
+        background: #d0eaff;
+        color: #005ecb;
+      }
+      textarea {
+        width: 100%;
+        border-radius: 18px;
+        border: 1.5px solid #e5e8ef;
+        padding: 14px 16px;
+        font-size: 1rem;
+        font-family: 'Roboto Mono', monospace;
+        background: #f1f3f6;
+        resize: vertical;
+        transition: border 0.2s;
+        margin-bottom: 0;
+        box-sizing: border-box;
+      }
+      textarea:focus {
+        border: 1.5px solid #007aff;
+        outline: none;
+      }
+      .button-group {
+        display: flex;
+        gap: 12px;
+        margin: 18px 0 18px 0;
+        justify-content: center;
+      }
+      button:not(.field-btn) {
+        background: linear-gradient(90deg, #007aff 0%, #4f8cff 100%);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        padding: 10px 28px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(79,140,255,0.08);
+        transition: background 0.2s, transform 0.1s;
+      }
+      button:not(.field-btn):hover {
+        background: linear-gradient(90deg, #005ecb 0%, #007aff 100%);
+        transform: translateY(-2px) scale(1.03);
+      }
+      .footer {
+        margin-top: 28px;
+        font-size: 13px;
+        color: #888;
+        text-align: center;
+      }
+      .label-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        color: #007aff;
+        font-size: 1.02rem;
+        font-weight: 500;
+      }
+      @media (max-width: 800px) {
+        .container {
+          max-width: 98vw;
+          padding: 18px 2vw 18px 2vw;
+        }
+      }
+    </style>
+</head>
+<body>
+    <div class="container">
+      <h1>Data Formatter Tool</h1>
+      <div class="form-group">
+        <label for="formatType">Format type:</label>
+        <select id="formatType">
+          <option value="json">JSON</option>
+          <option value="xml">XML</option>
+          <option value="sql">SQL</option>
+          <option value="html">HTML (with CSS & JS)</option>
+        </select>
+      </div>
+      <div class="label-row"><span>Input</span></div>
+      <div class="field-row">
+        <textarea id="inputData" rows="10" placeholder="Paste your JSON, XML, SQL, or HTML here..."></textarea>
+        <button class="field-btn" id="clearInputBtn" title="Clear input" tabindex="-1">🗑️</button>
+      </div>
+      <div class="button-group">
+        <button id="beautifyBtn">Beautify</button>
+        <button id="minifyBtn">Minify</button>
+      </div>
+      <div class="label-row"><span>Output</span></div>
+      <div class="field-row">
+        <textarea id="outputData" rows="10" placeholder="Output..." readonly></textarea>
+        <button class="field-btn" id="clearOutputBtn" title="Clear output" tabindex="-1">🗑️</button>
+        <button class="field-btn copy-btn" id="copyOutputBtn" title="Copy output" tabindex="-1">📋</button>
+      </div>
+      <div class="footer">
+        <p>Supports JSON, XML, SQL, and HTML (with CSS & JS). No data is sent to a server.</p>
+      </div>
+    </div>
+    <script>
+      function simpleCStyleBeautify(code) {
+        // Improved indentation for C-like languages (Java, C++, C#)
+        let indent = 0;
+        let result = [];
+        code.split(/\n/).forEach(line => {
+          let trimmed = line.trim();
+          if (!trimmed) return result.push("");
+          // Decrease indent before line if line starts with '}'
+          if (/^}/.test(trimmed)) indent--;
+          result.push('  '.repeat(Math.max(indent, 0)) + trimmed);
+          // Increase indent after line if line ends with '{'
+          if (/{\s*$/.test(trimmed)) indent++;
+        });
+        return result.join('\n');
+      }
+
+      function simpleCStyleMinify(code) {
+        // Remove newlines and extra spaces
+        return code.replace(/\s+/g, ' ').replace(/ ?([{};]) ?/g, '$1');
+      }
+
+      function formatData(type, data, beautify) {
+        try {
+          if (type === "json") {
+            return beautify
+              ? JSON.stringify(JSON.parse(data), null, 2)
+              : JSON.stringify(JSON.parse(data));
+          } else if (type === "xml") {
+            return beautify
+              ? html_beautify(data, { indent_size: 2 })
+              : data.replace(/\s+/g, " ").trim();
+          } else if (type === "sql") {
+            return beautify
+              ? sql_beautify(data, { indent_size: 2 })
+              : data.replace(/\s+/g, " ").trim();
+          } else if (type === "html") {
+            return beautify
+              ? html_beautify(data, { indent_size: 2 })
+              : data.replace(/\s+/g, " ").trim();
+          }
+        } catch (e) {
+          return "Error: " + e.message;
+        }
+        return data;
+      }
+
+      $(function() {
+        $('#formatType').change(function() {
+          // No special handling needed
+        });
+        $('#beautifyBtn').click(function() {
+          var type = $('#formatType').val();
+          var input = $('#inputData').val();
+          $('#outputData').val(formatData(type, input, true));
+        });
+        $('#minifyBtn').click(function() {
+          var type = $('#formatType').val();
+          var input = $('#inputData').val();
+          $('#outputData').val(formatData(type, input, false));
+        });
+        $('#clearInputBtn').click(function() {
+          $('#inputData').val("");
+        });
+        $('#clearOutputBtn').click(function() {
+          $('#outputData').val("");
+        });
+        $('#copyOutputBtn').click(function() {
+          var output = $('#outputData').val();
+          if (output) {
+            navigator.clipboard.writeText(output);
+            $(this).html('✅');
+            setTimeout(() => { $(this).html('📋'); }, 1200);
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
